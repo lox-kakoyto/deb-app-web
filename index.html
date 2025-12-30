@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Настройка Профиля</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            background-color: var(--tg-theme-bg-color, #1c1c1e);
+            color: var(--tg-theme-text-color, #ffffff);
+            font-family: sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h2 { margin-bottom: 20px; }
+
+        .banner-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .banner-option {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .banner-option.selected {
+            border-color: var(--tg-theme-button-color, #34b7f1);
+            background: rgba(52, 183, 241, 0.2);
+        }
+
+        .emoji { font-size: 40px; display: block; margin-bottom: 10px; }
+        .label { font-size: 14px; font-weight: bold; }
+
+    </style>
+</head>
+<body>
+
+    <h2>🎨 Выбери стиль профиля</h2>
+
+    <div class="banner-grid">
+        <div class="banner-option" onclick="selectBanner(1, this)">
+            <span class="emoji">🛡️</span>
+            <span class="label">Классика</span>
+        </div>
+        <div class="banner-option" onclick="selectBanner(2, this)">
+            <span class="emoji">🔥</span>
+            <span class="label">Огонь</span>
+        </div>
+        <div class="banner-option" onclick="selectBanner(3, this)">
+            <span class="emoji">❄️</span>
+            <span class="label">Лед</span>
+        </div>
+        <div class="banner-option" onclick="selectBanner(4, this)">
+            <span class="emoji">💀</span>
+            <span class="label">Тьма</span>
+        </div>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand(); // Раскрыть на весь экран
+
+        let selectedId = 1;
+
+        function selectBanner(id, element) {
+            selectedId = id;
+            
+            // Убираем подсветку у всех
+            document.querySelectorAll('.banner-option').forEach(el => el.classList.remove('selected'));
+            // Добавляем нажатому
+            element.classList.add('selected');
+
+            // Показываем главную кнопку "Сохранить"
+            tg.MainButton.text = "Сохранить стиль";
+            tg.MainButton.show();
+        }
+
+        // Логика нажатия на "Сохранить"
+        Telegram.WebApp.onEvent('mainButtonClicked', function(){
+            // Отправляем данные боту в формате JSON
+            let data = JSON.stringify({banner_id: selectedId});
+            tg.sendData(data); 
+        });
+
+    </script>
+</body>
+</html>
